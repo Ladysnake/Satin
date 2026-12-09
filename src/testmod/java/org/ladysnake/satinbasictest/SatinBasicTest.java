@@ -17,7 +17,10 @@
  */
 package org.ladysnake.satinbasictest;
 
-import net.fabricmc.api.ClientModInitializer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraft.util.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -25,9 +28,11 @@ import org.ladysnake.satin.api.event.ShaderEffectRenderCallback;
 import org.ladysnake.satin.api.managed.ManagedShaderEffect;
 import org.ladysnake.satin.api.managed.ShaderEffectManager;
 import org.ladysnake.satin.api.managed.uniform.Uniform4f;
+import org.ladysnake.satintestcore.SatinTestCore;
 import org.ladysnake.satintestcore.item.SatinTestItems;
 
-public final class SatinBasicTest implements ClientModInitializer {
+@Mod(value = SatinTestCore.MOD_ID, dist = Dist.CLIENT)
+public final class SatinBasicTest {
     public static final String MOD_ID = "satinbasictest";
     private static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
@@ -38,14 +43,17 @@ public final class SatinBasicTest implements ClientModInitializer {
     });
     private final Uniform4f color = testShader.findUniform4f("ColorModulate");
 
-    @Override
-    public void onInitializeClient() {
+    public SatinBasicTest(IEventBus modBus) {
+        modBus.addListener(this::onClientSetup);
+    }
+
+    private void onClientSetup(FMLClientSetupEvent event) {
         ShaderEffectRenderCallback.EVENT.register(tickDelta -> {
             if (renderingBlit) {
                 testShader.render(tickDelta);
             }
         });
-        SatinTestItems.DEBUG_ITEM.registerDebugMode(MOD_ID, (world, player, hand) -> {
+        SatinTestItems.DEBUG_ITEM.get().registerDebugMode(MOD_ID, (world, player, hand) -> {
             if (world.isClient) {
                 renderingBlit = !renderingBlit;
                 color.set((float) Math.random(), (float) Math.random(), (float) Math.random(), 1.0f);

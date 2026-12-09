@@ -19,15 +19,13 @@ package org.ladysnake.satintestcore.block;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.ladysnake.satintestcore.SatinTestCore;
 
 public class SatinTestBlocks {
-    public static final Block DEBUG_BLOCK = new Block(Block.Settings.copy(Blocks.AMETHYST_BLOCK));
-    
-    public static void init() {
-        Registry.register(Registries.BLOCK, Identifier.of(SatinTestCore.MOD_ID, "debug_block"), DEBUG_BLOCK);
-    }
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(SatinTestCore.MOD_ID);
+
+    public static final DeferredBlock<Block> DEBUG_BLOCK = BLOCKS.register("debug_block",
+            () -> new Block(Block.Settings.copy(Blocks.AMETHYST_BLOCK)));
 }
