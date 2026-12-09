@@ -98,6 +98,10 @@ java {
     withSourcesJar()
 }
 
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
 
 
 publishing {
