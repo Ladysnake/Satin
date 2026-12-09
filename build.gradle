@@ -40,7 +40,7 @@ loom {
     }
 
     mods {
-        satin {
+        main {
             sourceSet sourceSets.main
         }
         testmod {
@@ -80,10 +80,10 @@ dependencies {
 }
 
 processResources {
-    inputs.property "version", project.version
+    inputs.property "mod_version", project.mod_version
 
     filesMatching("META-INF/neoforge.mods.toml") {
-        expand "version": project.version
+        expand "mod_version": project.mod_version
     }
 }
 

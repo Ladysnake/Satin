@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/Ladysnake/Satin/issues"
 
 [[mods]]
 modId = "satin"
-version = "${version}"
+version = "${mod_version}"
 displayName = "Satin"
 authors = "Pyrofab"
 description = '''
@@ -14,9 +14,6 @@ Easy shaders for all modders
 
 [[mixins]]
 config = "mixins.satin.client.json"
-
-[[accessTransformers]]
-file = "META-INF/accesstransformer.cfg"
 
 [[dependencies.satin]]
 modId = "neoforge"
