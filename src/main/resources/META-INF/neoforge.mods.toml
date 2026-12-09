@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "LGPL-3.0-or-later"
+issueTrackerURL = "https://github.com/Ladysnake/Satin/issues"
+
+[[mods]]
+modId = "satin"
+version = "${version}"
+displayName = "Satin"
+authors = "Pyrofab"
+description = '''
+Easy shaders for all modders
+'''
+
+[[mixins]]
+config = "mixins.satin.client.json"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.satin]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.satin]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"

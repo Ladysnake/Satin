@@ -1,24 +1,27 @@
 plugins {
-    id 'fabric-loom' version "1.6-SNAPSHOT"
-    id 'io.github.ladysnake.chenille' version '0.13.0'
+    id 'org.relativitymc.neo-loom-remap' version '1.18.8'
+//    id 'io.github.ladysnake.chenille' version '0.13.0'
+    id 'maven-publish'
 }
 
-archivesBaseName = project.archives_base_name
+base {
+    archivesName = project.archives_base_name
+}
 group = project.maven_group
 version = project.mod_version
 
-chenille {
-    configurePublishing {
-        mainArtifact = remapJar.archiveFile
-        withLadysnakeMaven()
-        withCurseforgeRelease()
-        withModrinthRelease()
-        withGithubRelease()
-    }
+// chenille {
+//     configurePublishing {
+//         mainArtifact = remapJar.archiveFile
+//         withLadysnakeMaven()
+//         withCurseforgeRelease()
+//         withModrinthRelease()
+//         withGithubRelease()
+//     }
 
-    license = project.license_header
-    javaVersion = 21
-}
+//     license = project.license_header
+//     javaVersion = 21
+// }
 
 sourceSets {
     testmod {
@@ -35,22 +38,35 @@ loom {
             source sourceSets.testmod
         }
     }
+
+    mods {
+        satin {
+            sourceSet sourceSets.main
+        }
+        testmod {
+            sourceSet sourceSets.testmod
+        }
+    }
 }
 
 repositories {
-    chenille.repositories {
-        terraformers()
-        modrinth()
-    }
+    // chenille.repositories {
+    //     terraformers()
+    //     modrinth()
+    // }
+    maven { url "https://repo.codemc.io/repository/relativitymc/" }
+    maven { url "https://maven.neoforged.net/releases/" }
+    maven { url "https://maven.architectury.dev/" }
 }
 
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-    modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+    forgeUserdev "net.neoforged:neoforge:${project.neoforge_version}:userdev"
+    mappings loom.layered {
+        it.mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+        it.mappings "dev.architectury:yarn-mappings-patch-neoforge:1.21+build.4"
+    }
 //    modCompileOnly ("maven.modrinth:iris:${project.iris_version}")
 
     compileOnly "org.jetbrains:annotations:${jb_annotations_version}"
@@ -66,7 +82,7 @@ dependencies {
 processResources {
     inputs.property "version", project.version
 
-    filesMatching("fabric.mod.json") {
+    filesMatching("META-INF/neoforge.mods.toml") {
         expand "version": project.version
     }
 }
@@ -104,8 +120,9 @@ publishing {
 }
 
 jar {
+    exclude("satin.accesswidener")
     from("LICENSE") {
-        rename { "${it}_${project.archivesBaseName}"}
+        rename { "${it}_${project.base.archivesName.get()}"}
     }
 }
 
