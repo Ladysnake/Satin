@@ -5,12 +5,12 @@ pluginManagement {
             url = 'https://maven.fabricmc.net/'
         }
         maven {
-            name = 'Quilt'
-            url = "https://maven.quiltmc.org/repository/release"
+            name = 'RelativityMC'
+            url = 'https://repo.codemc.io/repository/relativitymc/'
         }
         maven {
-            name = 'Cotton'
-            url = 'https://server.bbkr.space/artifactory/libs-release/'
+            name = 'NeoForged'
+            url = 'https://maven.neoforged.net/releases'
         }
         gradlePluginPortal()
     }

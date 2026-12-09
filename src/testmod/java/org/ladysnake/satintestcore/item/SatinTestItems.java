@@ -19,18 +19,17 @@ package org.ladysnake.satintestcore.item;
 
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.ladysnake.satintestcore.SatinTestCore;
 import org.ladysnake.satintestcore.block.SatinTestBlocks;
 
 public class SatinTestItems {
-    public static final DebugItem DEBUG_ITEM = new DebugItem(new Item.Settings());
-    public static final BlockItem DEBUG_BLOCK = new BlockItem(SatinTestBlocks.DEBUG_BLOCK, new Item.Settings());
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SatinTestCore.MOD_ID);
 
-    public static void init() {
-        Registry.register(Registries.ITEM, Identifier.of(SatinTestCore.MOD_ID, "debug_item"), DEBUG_ITEM);
-        Registry.register(Registries.ITEM, Registries.BLOCK.getId(SatinTestBlocks.DEBUG_BLOCK), DEBUG_BLOCK);
-    }
+    public static final DeferredItem<DebugItem> DEBUG_ITEM =
+            ITEMS.register("debug_item", () -> new DebugItem(new Item.Settings()));
+
+    public static final DeferredItem<BlockItem> DEBUG_BLOCK_ITEM =
+            ITEMS.registerSimpleBlockItem("debug_block", SatinTestBlocks.DEBUG_BLOCK);
 }
