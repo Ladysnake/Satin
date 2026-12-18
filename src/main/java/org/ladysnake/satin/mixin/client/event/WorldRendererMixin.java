@@ -26,6 +26,7 @@ import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.profiler.Profiler;
 import org.joml.Matrix4f;
 import org.ladysnake.satin.api.event.EntitiesPostRenderCallback;
 import org.ladysnake.satin.api.event.EntitiesPreRenderCallback;
@@ -82,7 +83,14 @@ public abstract class WorldRendererMixin {
             }
     )
     private void hookPostWorldRender(RenderTickCounter tickCounter, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer, LightmapTextureManager lightmapTextureManager, Matrix4f matrix4f, Matrix4f matrix4f2, CallbackInfo ci, @Local MatrixStack matrices) {
+        Profiler profiler = MinecraftClient.getInstance().getProfiler();
+        profiler.push("satin_post_world_render");
+        profiler.push("satin_freeze_depth_map");
         ((ReadableDepthFramebuffer) MinecraftClient.getInstance().getFramebuffer()).freezeDepthMap();
+        profiler.pop();
+        profiler.push("satin_post_world_render_callbacks");
         PostWorldRenderCallbackV3.EVENT.invoker().onWorldRendered(matrices, matrix4f, matrix4f2, camera, tickCounter.getTickDelta(true));
+        profiler.pop();
+        profiler.pop();
     }
 }
