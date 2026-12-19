@@ -17,11 +17,11 @@
  */
 package org.ladysnake.satin.api.util;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.block.Block;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderPhase;
 import org.apiguardian.api.API;
-import org.ladysnake.satin.impl.BlockRenderLayerRegistry;
+import org.ladysnake.satin.Satin;
 import org.ladysnake.satin.impl.RenderLayerDuplicator;
 import org.ladysnake.satin.mixin.client.render.RenderPhaseAccessor;
 
@@ -87,6 +87,12 @@ public final class RenderLayerHelper {
     @Deprecated
     @API(status = EXPERIMENTAL, since = "1.5.0")
     public static void registerBlockRenderLayer(RenderLayer layer) {
-        BlockRenderLayerRegistry.INSTANCE.registerRenderLayer(layer);
+        Satin.LOGGER.warn("Block render layers are not supported on NeoForge!");
+    }
+
+    @Deprecated
+    @API(status = EXPERIMENTAL, since = "2.0.0")
+    public static void registerBlockRenderLayer(Block block, RenderLayer layer) {
+        Satin.LOGGER.warn("Block render layers are not supported on NeoForge!");
     }
 }

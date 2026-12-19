@@ -17,16 +17,17 @@
  */
 package org.ladysnake.satintestcore;
 
-import net.fabricmc.api.ModInitializer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import org.ladysnake.satintestcore.block.SatinTestBlocks;
 import org.ladysnake.satintestcore.item.SatinTestItems;
 
-public class SatinTestCore implements ModInitializer {
+@Mod(SatinTestCore.MOD_ID)
+public class SatinTestCore {
     public static final String MOD_ID = "satintestcore";
 
-    @Override
-    public void onInitialize() {
-        SatinTestBlocks.init();
-        SatinTestItems.init();
+    public SatinTestCore(IEventBus modBus) {
+        SatinTestBlocks.BLOCKS.register(modBus);
+        SatinTestItems.ITEMS.register(modBus);
     }
 }

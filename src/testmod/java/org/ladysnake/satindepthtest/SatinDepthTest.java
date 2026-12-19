@@ -17,23 +17,42 @@
  */
 package org.ladysnake.satindepthtest;
 
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.ladysnake.satin.api.event.PostWorldRenderCallbackV2;
 import org.ladysnake.satin.api.event.ShaderEffectRenderCallback;
+import org.ladysnake.satintestcore.SatinTestCore;
 import org.ladysnake.satintestcore.item.SatinTestItems;
 
-public class SatinDepthTest implements ClientModInitializer {
+@Mod(value = SatinTestCore.MOD_ID, dist = Dist.CLIENT)
+public class SatinDepthTest {
     public static final String MOD_ID = "satindepthtest";
-    @Override
-    public void onInitializeClient() {
-        ClientTickEvents.END_CLIENT_TICK.register(DepthFx.INSTANCE);
+
+    public SatinDepthTest(IEventBus modBus) {
+        modBus.addListener(this::onClientSetup);
+    }
+
+    private void onClientSetup(FMLClientSetupEvent event) {
+        SatinDepthTest.init();
+    }
+
+    private static void init() {
         ShaderEffectRenderCallback.EVENT.register(DepthFx.INSTANCE);
         PostWorldRenderCallbackV2.EVENT.register(DepthFx.INSTANCE);
-        SatinTestItems.DEBUG_ITEM.registerDebugMode(MOD_ID, (world, player, hand) -> {
+        NeoForge.EVENT_BUS.addListener(SatinDepthTest::onClientTick);
+        SatinTestItems.DEBUG_ITEM.get().registerDebugMode(MOD_ID, (world, player, hand) -> {
             if (world.isClient) {
                 DepthFx.INSTANCE.testShader.release();
             }
         });
+    }
+
+    private static void onClientTick(ClientTickEvent.Post event) {
+        DepthFx.INSTANCE.onEndTick(MinecraftClient.getInstance());
     }
 }

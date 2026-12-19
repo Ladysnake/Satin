@@ -26,10 +26,14 @@ import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.profiler.Profiler;
 import org.joml.Matrix4f;
 import org.ladysnake.satin.api.event.EntitiesPostRenderCallback;
 import org.ladysnake.satin.api.event.EntitiesPreRenderCallback;
+import org.ladysnake.satin.api.event.PostWorldRenderCallback;
+import org.ladysnake.satin.api.event.PostWorldRenderCallbackV2;
 import org.ladysnake.satin.api.event.PostWorldRenderCallbackV3;
+import org.ladysnake.satin.api.event.PostWorldRenderCallbackV4;
 import org.ladysnake.satin.api.experimental.ReadableDepthFramebuffer;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -82,7 +86,22 @@ public abstract class WorldRendererMixin {
             }
     )
     private void hookPostWorldRender(RenderTickCounter tickCounter, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer, LightmapTextureManager lightmapTextureManager, Matrix4f matrix4f, Matrix4f matrix4f2, CallbackInfo ci, @Local MatrixStack matrices) {
-        ((ReadableDepthFramebuffer) MinecraftClient.getInstance().getFramebuffer()).freezeDepthMap();
-        PostWorldRenderCallbackV3.EVENT.invoker().onWorldRendered(matrices, matrix4f, matrix4f2, camera, tickCounter.getTickDelta(true));
+        float tickDelta = tickCounter.getTickDelta(true);
+        boolean freezeDepth = PostWorldRenderCallback.hasListeners()
+                || PostWorldRenderCallbackV2.hasListeners()
+                || PostWorldRenderCallbackV3.hasListeners()
+                || PostWorldRenderCallbackV4.anyRequestsDepth(matrices, matrix4f, matrix4f2, camera, tickDelta);
+
+        Profiler profiler = MinecraftClient.getInstance().getProfiler();
+        profiler.push("satin_post_world_render");
+        if (freezeDepth) {
+            profiler.push("satin_freeze_depth_map");
+            ((ReadableDepthFramebuffer) MinecraftClient.getInstance().getFramebuffer()).freezeDepthMap();
+            profiler.pop();
+        }
+        profiler.push("satin_post_world_render_callbacks");
+        PostWorldRenderCallbackV4.EVENT.invoker().onWorldRendered(matrices, matrix4f, matrix4f2, camera, tickDelta);
+        profiler.pop();
+        profiler.pop();
     }
 }
