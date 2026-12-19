@@ -32,11 +32,14 @@ public interface PostWorldRenderCallbackV2 {
      * {@link GraphicsMode#FABULOUS fabulous graphics} and other effects from working properly.
      */
     Event<PostWorldRenderCallbackV2> EVENT = EventFactory.createArrayBacked(PostWorldRenderCallbackV2.class,
-            (listeners) -> (posingStack, camera, tickDelta) -> {
-                PostWorldRenderCallback.EVENT.invoker().onWorldRendered(camera, tickDelta);
-                for (PostWorldRenderCallbackV2 handler : listeners) {
-                    handler.onWorldRendered(posingStack, camera, tickDelta);
-                }
+            (listeners) -> {
+                ListenerHolder.LISTENERS = listeners;
+                return (posingStack, camera, tickDelta) -> {
+                    PostWorldRenderCallback.EVENT.invoker().onWorldRendered(camera, tickDelta);
+                    for (PostWorldRenderCallbackV2 handler : listeners) {
+                        handler.onWorldRendered(posingStack, camera, tickDelta);
+                    }
+                };
             });
 
     /**
@@ -45,4 +48,15 @@ public interface PostWorldRenderCallbackV2 {
      * @param tickDelta   fraction of time between two consecutive ticks (before 0 and 1)
      */
     void onWorldRendered(MatrixStack posingStack, Camera camera, float tickDelta);
+
+    static boolean hasListeners() {
+        return ListenerHolder.LISTENERS.length > 0;
+    }
+
+    final class ListenerHolder {
+        private static PostWorldRenderCallbackV2[] LISTENERS = new PostWorldRenderCallbackV2[0];
+
+        private ListenerHolder() {
+        }
+    }
 }

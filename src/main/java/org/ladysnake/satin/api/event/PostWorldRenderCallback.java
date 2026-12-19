@@ -35,10 +35,13 @@ public interface PostWorldRenderCallback {
      * {@link GraphicsMode#FABULOUS fabulous graphics} and other effects from working properly.
      */
     Event<PostWorldRenderCallback> EVENT = EventFactory.createArrayBacked(PostWorldRenderCallback.class,
-            (listeners) -> (camera, tickDelta) -> {
-                for (PostWorldRenderCallback handler : listeners) {
-                    handler.onWorldRendered(camera, tickDelta);
-                }
+            (listeners) -> {
+                ListenerHolder.LISTENERS = listeners;
+                return (camera, tickDelta) -> {
+                    for (PostWorldRenderCallback handler : listeners) {
+                        handler.onWorldRendered(camera, tickDelta);
+                    }
+                };
             });
 
     /**
@@ -46,4 +49,15 @@ public interface PostWorldRenderCallback {
      * @param tickDelta fraction of time between two consecutive ticks (before 0 and 1)
      */
     void onWorldRendered(Camera camera, float tickDelta);
+
+    static boolean hasListeners() {
+        return ListenerHolder.LISTENERS.length > 0;
+    }
+
+    final class ListenerHolder {
+        private static PostWorldRenderCallback[] LISTENERS = new PostWorldRenderCallback[0];
+
+        private ListenerHolder() {
+        }
+    }
 }
