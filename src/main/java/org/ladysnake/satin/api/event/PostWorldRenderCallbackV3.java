@@ -17,8 +17,6 @@
  */
 package org.ladysnake.satin.api.event;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
@@ -29,11 +27,14 @@ public interface PostWorldRenderCallbackV3 {
      * Fired after Minecraft has rendered everything in the world, before it renders hands, HUDs and GUIs.
      */
     Event<PostWorldRenderCallbackV3> EVENT = EventFactory.createArrayBacked(PostWorldRenderCallbackV3.class,
-            (listeners) -> (matrices, projectionMat, modelViewMath, camera, tickDelta) -> {
-                PostWorldRenderCallbackV2.EVENT.invoker().onWorldRendered(matrices, camera, tickDelta);
-                for (PostWorldRenderCallbackV3 handler : listeners) {
-                    handler.onWorldRendered(matrices, projectionMat, modelViewMath, camera, tickDelta);
-                }
+            (listeners) -> {
+                ListenerHolder.LISTENERS = listeners;
+                return (matrices, projectionMat, modelViewMath, camera, tickDelta) -> {
+                    PostWorldRenderCallbackV2.EVENT.invoker().onWorldRendered(matrices, camera, tickDelta);
+                    for (PostWorldRenderCallbackV3 handler : listeners) {
+                        handler.onWorldRendered(matrices, projectionMat, modelViewMath, camera, tickDelta);
+                    }
+                };
             });
 
     /**
@@ -44,4 +45,15 @@ public interface PostWorldRenderCallbackV3 {
      * @param tickDelta fraction of time between two consecutive ticks (before 0 and 1)
      */
     void onWorldRendered(MatrixStack posingStack, Matrix4f projectionMat, Matrix4f modelViewMat, Camera camera, float tickDelta);
+
+    static boolean hasListeners() {
+        return ListenerHolder.LISTENERS.length > 0;
+    }
+
+    final class ListenerHolder {
+        private static PostWorldRenderCallbackV3[] LISTENERS = new PostWorldRenderCallbackV3[0];
+
+        private ListenerHolder() {
+        }
+    }
 }

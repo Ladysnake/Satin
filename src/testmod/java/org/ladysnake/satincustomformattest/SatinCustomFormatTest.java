@@ -17,15 +17,20 @@
  */
 package org.ladysnake.satincustomformattest;
 
-import net.fabricmc.api.ClientModInitializer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraft.util.Identifier;
 import org.ladysnake.satin.api.event.ShaderEffectRenderCallback;
 import org.ladysnake.satin.api.managed.ManagedShaderEffect;
 import org.ladysnake.satin.api.managed.ShaderEffectManager;
 import org.ladysnake.satin.api.managed.uniform.Uniform4f;
+import org.ladysnake.satintestcore.SatinTestCore;
 import org.ladysnake.satintestcore.item.SatinTestItems;
 
-public final class SatinCustomFormatTest implements ClientModInitializer {
+@Mod(value = SatinTestCore.MOD_ID, dist = Dist.CLIENT)
+public final class SatinCustomFormatTest {
     public static final String MOD_ID = "satincustomformattest";
 
     private boolean renderingBlit = false;
@@ -35,14 +40,17 @@ public final class SatinCustomFormatTest implements ClientModInitializer {
     // note that this is applied ~4x, so may be more intense than expected.
     private final Uniform4f color = testShader.findUniform4f("ColorModulate");
 
-    @Override
-    public void onInitializeClient() {
+    public SatinCustomFormatTest(IEventBus modBus) {
+        modBus.addListener(this::onClientSetup);
+    }
+
+    private void onClientSetup(FMLClientSetupEvent event) {
         ShaderEffectRenderCallback.EVENT.register(tickDelta -> {
             if (renderingBlit) {
                 testShader.render(tickDelta);
             }
         });
-        SatinTestItems.DEBUG_ITEM.registerDebugMode(MOD_ID, (world, player, hand) -> {
+        SatinTestItems.DEBUG_ITEM.get().registerDebugMode(MOD_ID, (world, player, hand) -> {
             if (world.isClient) {
                 renderingBlit = !renderingBlit;
                 color.set((float) Math.random() * 0.5f + 0.75f, (float) Math.random() * 0.5f + 0.75f, (float) Math.random() * 0.5f + 0.75f, 1.0f);

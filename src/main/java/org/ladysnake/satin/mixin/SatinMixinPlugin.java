@@ -17,7 +17,8 @@
  */
 package org.ladysnake.satin.mixin;
 
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.LoadingModList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.objectweb.asm.tree.ClassNode;
@@ -32,19 +33,23 @@ public final class SatinMixinPlugin implements IMixinConfigPlugin {
     private static final boolean ALLOW_RENDER_LAYER_MIXINS;
 
     static {
-        FabricLoader loader = FabricLoader.getInstance();
-        if (loader.isModLoaded("canvas")) {
+        if (isModLoaded("canvas")) {
             LOGGER.warn("[Satin] Canvas is present, custom block renders will not work");
             ALLOW_RENDER_LAYER_MIXINS = false;
-        } else if (loader.isModLoaded("iris")) {
+        } else if (isModLoaded("iris")) {
             LOGGER.warn("[Satin] Iris is present, custom block renders will not work");
             ALLOW_RENDER_LAYER_MIXINS = false;
         } else {
-            if (loader.isModLoaded("sodium")) {
+            if (isModLoaded("sodium")) {
                 LOGGER.warn("[Satin] Sodium is present, custom block renders may not work");
             }
             ALLOW_RENDER_LAYER_MIXINS = true;
         }
+    }
+
+    private static boolean isModLoaded(String modId) {
+        LoadingModList mods = FMLLoader.getLoadingModList();
+        return mods != null && mods.getModFileById(modId) != null;
     }
 
     @Override
